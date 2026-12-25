@@ -7,7 +7,7 @@ const spec = (): OpenCliDocument => ({
   info: { title: 'App', binary: 'app', version: '1' },
   commands: { 'app run': {} },
 });
-const one = (source = spec()) => compileMcpTools(source)[0]!;
+const one = (source = spec()) => compileMcpTools(source)[0];
 
 describe('MCP compilation', () => {
   it('produces deterministic bounded names, independent schemas and positional encoders', () => {
@@ -51,7 +51,7 @@ describe('MCP compilation', () => {
     expect(
       compiled.argv({ arguments: { name: 'a', rest: [1] }, flags: { verbose: false, count: 0, format: 'text' } }),
     ).toContain('--verbose=false');
-    source.commands!['app run']!.args![0]!.name = 'changed';
+    source.commands!['app run'].args![0].name = 'changed';
     expect(compiled.argv({ arguments: { name: 'a', rest: [1] }, flags: { count: 0 } })).toContain('a');
     for (const input of [
       {},
@@ -74,9 +74,9 @@ describe('MCP compilation', () => {
     };
     const tools = compileMcpTools(source);
     expect(tools).toHaveLength(2);
-    expect(tools[0]!.argv({})).toEqual([]);
-    expect(tools[0]!.tool.description).toBe('Root');
-    expect(tools[1]!.argv({})).toEqual(['group', 'run']);
+    expect(tools[0].argv({})).toEqual([]);
+    expect(tools[0].tool.description).toBe('Root');
+    expect(tools[1].argv({})).toEqual(['group', 'run']);
     expect(compileMcpTools({ ...source, commands: undefined })).toEqual([]);
     source.commands = { ['app ' + 'x'.repeat(200)]: {}, 'app a-b': {}, 'app a b': {} };
     expect(new Set(compileMcpTools(source).map(({ tool }) => tool.name)).size).toBe(3);
@@ -85,7 +85,7 @@ describe('MCP compilation', () => {
 
   it('rejects invalid inputs, extra properties, NULs and positional holes', () => {
     const source = spec();
-    source.commands!['app run']!.args = [{ name: 'a' }, { name: 'b' }];
+    source.commands!['app run'].args = [{ name: 'a' }, { name: 'b' }];
     const compiled = one(source);
     for (const input of [
       null,
@@ -131,42 +131,42 @@ describe('MCP compilation', () => {
     [
       'bad flag name',
       (s: OpenCliDocument) => {
-        s.commands!['app run']!.flags = [{ name: '--bad', type: 'string' }];
+        s.commands!['app run'].flags = [{ name: '--bad', type: 'string' }];
       },
       'unsupported flag',
     ],
     [
       'hidden required',
       (s: OpenCliDocument) => {
-        s.commands!['app run']!.flags = [{ name: 'a', type: 'string', required: true, hidden: true }];
+        s.commands!['app run'].flags = [{ name: 'a', type: 'string', required: true, hidden: true }];
       },
       'hidden required',
     ],
     [
       'boolean array',
       (s: OpenCliDocument) => {
-        s.commands!['app run']!.flags = [{ name: 'a', type: 'boolean', variadic: true }];
+        s.commands!['app run'].flags = [{ name: 'a', type: 'boolean', variadic: true }];
       },
       'variadic boolean',
     ],
     [
       'duplicate args',
       (s: OpenCliDocument) => {
-        s.commands!['app run']!.args = [{ name: 'a' }, { name: 'a' }];
+        s.commands!['app run'].args = [{ name: 'a' }, { name: 'a' }];
       },
       'duplicate argument',
     ],
     [
       'passthrough',
       (s: OpenCliDocument) => {
-        s.commands!['app run']!.args = [{ name: 'a', passthrough: true }];
+        s.commands!['app run'].args = [{ name: 'a', passthrough: true }];
       },
       'passthrough',
     ],
     [
       'nonfinal variadic',
       (s: OpenCliDocument) => {
-        s.commands!['app run']!.args = [{ name: 'a', variadic: true }, { name: 'b' }];
+        s.commands!['app run'].args = [{ name: 'a', variadic: true }, { name: 'b' }];
       },
       'variadic argument must be last',
     ],
@@ -178,10 +178,10 @@ describe('MCP compilation', () => {
 
   it('handles dangerous object keys as data, required arrays and default metadata', () => {
     const source = spec();
-    source.commands!['app run']!.flags = [
+    source.commands!['app run'].flags = [
       { name: 'constructor', type: 'string', variadic: true, minItems: 1, maxItems: 2 },
     ];
-    source.commands!['app run']!.args = [{ name: 'constructor', type: 'boolean', required: true, variadic: true }];
+    source.commands!['app run'].args = [{ name: 'constructor', type: 'boolean', required: true, variadic: true }];
     const compiled = one(source);
     expect(compiled.argv(JSON.parse('{"arguments":{"constructor":[true]},"flags":{"constructor":["ok"]}}'))).toEqual([
       'run',
@@ -190,7 +190,7 @@ describe('MCP compilation', () => {
       'true',
     ]);
     expect(() => compiled.argv({ arguments: {}, flags: {} })).toThrow();
-    source.commands!['app run']!.args = [{ name: '__proto__' }];
+    source.commands!['app run'].args = [{ name: '__proto__' }];
     expect(() => one(source)).toThrow('Unsupported parameter');
   });
 });

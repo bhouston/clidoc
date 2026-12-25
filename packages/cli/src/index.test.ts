@@ -5,11 +5,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { validate } from '@clidoc/core';
 import { runCli, cliDocument } from './index.js';
 import { output } from './io.js';
+import type * as YargsFileCommands from 'yargs-file-commands';
 
 // Node's external file loader cannot resolve source .js specifiers to .ts under
 // Vitest. Exercise source handlers here, and real disk discovery in the process test.
 vi.mock('yargs-file-commands', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('yargs-file-commands')>()),
+  ...(await importOriginal<typeof YargsFileCommands>()),
   fileCommands: async () => [
     (await import('./commands/markdown.js')).command,
     (await import('./commands/validate.js')).command,

@@ -48,10 +48,10 @@ async function connect(options: Partial<McpServerOptions> = {}) {
   return {
     server,
     client,
-    name: tools[0]!.name,
+    name: tools[0].name,
     call: (mode = 'ok', value?: string) =>
       client.callTool({
-        name: tools[0]!.name,
+        name: tools[0].name,
         arguments: { arguments: { script, mode, ...(value === undefined ? {} : { value }) } },
       }),
   };
@@ -63,7 +63,7 @@ it('negotiates MCP, lists schemas, calls a process without shell expansion and r
   const value = '$(echo unsafe); --help "quoted"';
   const result = await call('ok', value);
   expect(result.isError).toBe(false);
-  const output = JSON.parse((result.content as { text: string }[])[0]!.text);
+  const output = JSON.parse((result.content as { text: string }[])[0].text);
   expect(JSON.parse(output.stdout)).toEqual({ value, cwd: await realpath(directory) });
   expect(output.stderr).toBe('diagnostic');
   expect(output.exitCode).toBe(0);
@@ -79,7 +79,7 @@ it('returns exit failures and signal termination as tool errors', async () => {
   const { call } = await connect();
   const failed = await call('fail');
   expect(failed.isError).toBe(true);
-  expect(JSON.parse((failed.content as { text: string }[])[0]!.text)).toMatchObject({ exitCode: 7, stderr: 'failure' });
+  expect(JSON.parse((failed.content as { text: string }[])[0].text)).toMatchObject({ exitCode: 7, stderr: 'failure' });
   expect((await call('signal')).isError).toBe(true);
 });
 it('handles a missing executable', async () => {
@@ -139,7 +139,7 @@ it('serves the installed CLI over real stdio with an official SDK client', async
   await client.connect(transport);
   const { tools } = await client.listTools();
   expect(tools).toHaveLength(1);
-  const result = await client.callTool({ name: tools[0]!.name, arguments: { arguments: { script } } });
+  const result = await client.callTool({ name: tools[0].name, arguments: { arguments: { script } } });
   expect(result.isError).toBe(false);
 });
 

@@ -4,7 +4,7 @@ import { resolve, sep } from 'node:path';
 import { spawn } from 'node:child_process';
 
 const root = resolve('build');
-const server = createServer(async (request, response) => {
+const serve = async (request, response) => {
   try {
     const pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
     const candidate = resolve(root, `.${pathname}`);
@@ -25,7 +25,8 @@ const server = createServer(async (request, response) => {
   } catch {
     response.writeHead(404).end();
   }
-});
+};
+const server = createServer((request, response) => void serve(request, response));
 await new Promise((done) => server.listen(4173, '127.0.0.1', done));
 try {
   const runner = spawn('pnpm', ['exec', 'vitest', 'run', '--config', 'vitest.browser.config.mjs'], {

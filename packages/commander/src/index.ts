@@ -67,7 +67,7 @@ function optionToOpenCli(positive: Option | undefined, negative: Option | undefi
   if (source.mandatory) result.required = true;
   if (source.argChoices) result.choices = source.argChoices.map((value) => ({ value }));
   const defaultValue = negatedOnly
-    ? pickDefault(negative?.defaultValue, true)
+    ? pickDefault(negative.defaultValue, true)
     : pickDefault(source.defaultValue, negative ? true : undefined);
   if (negatedOnly) {
     // Commander stores the positive property (`color`), while the documented invocation is

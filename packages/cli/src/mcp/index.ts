@@ -1,5 +1,6 @@
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
+// oxlint-disable-next-line typescript/no-deprecated -- the low-level Server is intended: tool schemas are built from the OpenCLI document
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { CallToolRequestSchema, ListToolsRequestSchema, type CallToolResult } from '@modelcontextprotocol/sdk/types.js';
@@ -71,6 +72,7 @@ function execute(
 }
 
 /** Create an MCP server for a trusted local CLI. Connect it to a transport or call serveMcp. */
+// oxlint-disable-next-line typescript/no-deprecated -- the low-level Server is intended: tool schemas are built from the OpenCLI document
 export function createMcpServer(document: OpenCliDocument, options: McpServerOptions): Server {
   if (!options.executable || options.executable.includes('\0')) throw new Error('An explicit executable is required');
   const limits = {
@@ -86,6 +88,7 @@ export function createMcpServer(document: OpenCliDocument, options: McpServerOpt
       throw new Error(`${name} must be an integer between 1 and 2147483647`);
   const compiled = compileMcpTools(document);
   const tools = new Map(compiled.map((entry) => [entry.tool.name, entry]));
+  // oxlint-disable-next-line typescript/no-deprecated -- the low-level Server is intended: tool schemas are built from the OpenCLI document
   const server = new Server({ name: 'clidoc-mcp', version: packageJson.version }, { capabilities: { tools: {} } });
   const active = new Set<AbortController>();
   // The SDK exposes onclose as a callback, not an EventTarget.
@@ -115,6 +118,7 @@ export function createMcpServer(document: OpenCliDocument, options: McpServerOpt
 }
 
 /** Connect a server to stdin/stdout; callers can close the returned server. */
+// oxlint-disable-next-line typescript/no-deprecated -- the low-level Server is intended: tool schemas are built from the OpenCLI document
 export async function serveMcp(document: OpenCliDocument, options: McpServerOptions): Promise<Server> {
   const server = createMcpServer(document, options);
   await server.connect(new StdioServerTransport());
