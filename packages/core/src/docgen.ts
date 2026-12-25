@@ -1,6 +1,6 @@
 import { writeFile } from 'node:fs/promises';
 import { stringify as stringifyYaml } from 'yaml';
-import { renderMarkdown } from './index.js';
+import { renderMarkdown } from './document.js';
 import type { InfoObject, OpenCliDocument } from './types.js';
 
 /** The minimal shape of `package.json` used to derive an {@link InfoObject}. */
@@ -24,6 +24,7 @@ function unscopedName(name: string): string {
 export function infoFromPackageJson(pkg: PackageJsonLike, overrides: Partial<InfoObject> = {}): InfoObject {
   const binary =
     overrides.binary ??
+    // oxlint-disable-next-line typescript/no-unnecessary-condition -- package.json is external input
     (typeof pkg.bin === 'object' && pkg.bin !== null ? Object.keys(pkg.bin)[0] : undefined) ??
     (pkg.name ? unscopedName(pkg.name) : undefined);
   if (!binary) throw new Error('infoFromPackageJson: could not determine a binary name; pass overrides.binary');

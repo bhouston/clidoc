@@ -70,7 +70,7 @@ function complete(shell: CompletionShell, words: string[], source = document): s
     .trimEnd()
     .split('\n')
     .filter(Boolean)
-    .map((line) => line.split('\t')[0]!);
+    .map((line) => line.split('\t')[0]);
 }
 
 for (const shell of ['bash', 'zsh', 'fish'] as const) {

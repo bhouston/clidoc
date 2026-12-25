@@ -47,7 +47,7 @@ describe('Commander metadata variants', () => {
     const root = new Command('demo');
     root.addOption(new Option('--items <items...>').makeOptionMandatory());
     const doc = fromCommander(root, info);
-    expect(doc.commands?.demo?.flags).toEqual([{ name: 'items', type: 'string', variadic: true, required: true }]);
+    expect(doc.commands?.demo.flags).toEqual([{ name: 'items', type: 'string', variadic: true, required: true }]);
     expect(validate(doc)).toEqual({ valid: true, errors: [] });
   });
 
@@ -59,9 +59,9 @@ describe('Commander metadata variants', () => {
     root.addArgument(new Argument('[choice]', 'Selection').choices(['a', 'b']));
     root.addOption(new Option('--items <items...>').default(false));
     const doc = fromCommander(root, info);
-    expect(doc.commands?.demo?.args?.[0]).toMatchObject({ name: 'mode', summary: 'Mode' });
-    expect(doc.commands?.demo?.args?.[1]).toMatchObject({ name: 'choice', choices: [{ value: 'a' }, { value: 'b' }] });
-    expect(doc.commands?.demo?.flags).toMatchObject([
+    expect(doc.commands?.demo.args?.[0]).toMatchObject({ name: 'mode', summary: 'Mode' });
+    expect(doc.commands?.demo.args?.[1]).toMatchObject({ name: 'choice', choices: [{ value: 'a' }, { value: 'b' }] });
+    expect(doc.commands?.demo.flags).toMatchObject([
       { name: 'count', type: 'string', default: '3' },
       { name: 'quiet', aliases: ['q'], type: 'boolean' },
       { name: 'items', variadic: true, default: false },
@@ -74,14 +74,14 @@ describe('negated options (#35)', () => {
     const root = new Command('demo');
     root.addOption(new Option('--no-color', 'Disable color output'));
     const doc = fromCommander(root, info);
-    expect(doc.commands?.demo?.flags).toEqual([
+    expect(doc.commands?.demo.flags).toEqual([
       { name: 'no-color', type: 'boolean', summary: 'Disable color output. Sets color to false; default color: true.' },
     ]);
     expect(renderMarkdown(doc)).toContain(
       '`--no-color` | boolean | No | Disable color output. Sets color to false; default color: true.',
     );
     expect(renderMarkdown(doc)).not.toContain('Default: `true`');
-    expect(root.options.map((option) => option.long)).toContain(`--${doc.commands?.demo?.flags?.[0]?.name}`);
+    expect(root.options.map((option) => option.long)).toContain(`--${doc.commands?.demo.flags?.[0]?.name}`);
     root.parse(['node', 'demo', '--no-color']);
     expect(root.opts().color).toBe(false);
   });
@@ -89,7 +89,7 @@ describe('negated options (#35)', () => {
   it('preserves an explicit default on a standalone negation', () => {
     const root = new Command('demo');
     root.addOption(new Option('--no-color').default(false));
-    expect(fromCommander(root, info).commands?.demo?.flags).toEqual([
+    expect(fromCommander(root, info).commands?.demo.flags).toEqual([
       { name: 'no-color', type: 'boolean', summary: 'Sets color to false; default color: false.' },
     ]);
   });
@@ -99,7 +99,7 @@ describe('negated options (#35)', () => {
     root.addOption(new Option('--color', 'Use color output'));
     root.addOption(new Option('--no-color', 'Disable color output'));
     const doc = fromCommander(root, info);
-    expect(doc.commands?.demo?.flags).toEqual([
+    expect(doc.commands?.demo.flags).toEqual([
       { name: 'color', type: 'boolean', default: true, summary: 'Use color output Negate with --no-color.' },
     ]);
     expect(root.options.map((option) => option.long)).toEqual(['--color', '--no-color']);
@@ -113,7 +113,7 @@ describe('negated options (#35)', () => {
     const root = new Command('demo');
     root.addOption(new Option('--foo [value]', 'Optional value'));
     const doc = fromCommander(root, info);
-    expect(doc.commands?.demo?.flags).toEqual([{ name: 'foo', type: 'string', summary: 'Optional value' }]);
+    expect(doc.commands?.demo.flags).toEqual([{ name: 'foo', type: 'string', summary: 'Optional value' }]);
   });
 });
 
@@ -157,7 +157,7 @@ describe('hidden commands, summary, env sources (#36)', () => {
     const root = new Command('demo');
     root.addOption(new Option('--token <token>', 'API token').env('DEMO_TOKEN'));
     const doc = fromCommander(root, info);
-    expect(doc.commands?.demo?.flags).toMatchObject([
+    expect(doc.commands?.demo.flags).toMatchObject([
       { name: 'token', alternativeSources: [{ type: '$ENV', property: 'DEMO_TOKEN' }] },
     ]);
   });
@@ -166,14 +166,14 @@ describe('hidden commands, summary, env sources (#36)', () => {
     const root = new Command('demo');
     root.argument('[mode]', 'Mode', 'fast');
     const doc = fromCommander(root, info);
-    expect(doc.commands?.demo?.args?.[0]).toMatchObject({ name: 'mode', summary: 'Mode Default: fast.' });
+    expect(doc.commands?.demo.args?.[0]).toMatchObject({ name: 'mode', summary: 'Mode Default: fast.' });
   });
 
   it('uses the default value as the summary when the argument has no description', () => {
     const root = new Command('demo');
     root.addArgument(new Argument('[mode]').default('fast'));
     const doc = fromCommander(root, info);
-    expect(doc.commands?.demo?.args?.[0]).toMatchObject({ name: 'mode', summary: 'Default: fast.' });
+    expect(doc.commands?.demo.args?.[0]).toMatchObject({ name: 'mode', summary: 'Default: fast.' });
   });
 
   it('does not mark a parent with its own flags as a group, since upstream rejects groups with flags', () => {

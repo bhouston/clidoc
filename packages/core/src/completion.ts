@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { validate } from './index.js';
+import { validate } from './document.js';
 import type { CommandItemObject, FlagItemObject, OpenCliDocument } from './types.js';
 
 /** Shells supported by standalone completion scripts. */

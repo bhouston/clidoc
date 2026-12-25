@@ -348,13 +348,13 @@ function unsupportedYargsInstance(reason: string): never {
 function modulesFromYargsInstance(yargsInstance: object): YargsCommandModule[] {
   const getInternalMethods = (yargsInstance as { getInternalMethods?: unknown }).getInternalMethods;
   if (typeof getInternalMethods !== 'function') return unsupportedYargsInstance('getInternalMethods() is missing');
-  const internal = getInternalMethods.call(yargsInstance) as YargsInternalMethods;
+  const internal = getInternalMethods.call(yargsInstance) as YargsInternalMethods | undefined;
   if (typeof internal?.getCommandInstance !== 'function')
     return unsupportedYargsInstance('getInternalMethods().getCommandInstance is missing');
-  const registry = internal.getCommandInstance.call(internal) as YargsCommandRegistry;
+  const registry = internal.getCommandInstance.call(internal) as YargsCommandRegistry | undefined;
   if (typeof registry?.getCommandHandlers !== 'function')
     return unsupportedYargsInstance('getCommandInstance().getCommandHandlers is missing');
-  const handlers = registry.getCommandHandlers.call(registry) as Record<string, YargsCommandHandler>;
+  const handlers = registry.getCommandHandlers.call(registry) as Record<string, YargsCommandHandler> | null | undefined;
   if (!handlers || typeof handlers !== 'object')
     return unsupportedYargsInstance('getCommandHandlers() did not return command data');
 

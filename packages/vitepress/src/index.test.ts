@@ -134,7 +134,7 @@ it('escapes angle brackets outside code so an unbalanced tag cannot break the Vi
   };
   await writeVitePress(doc, { outputDir, basePath: '/cli' });
   const files = await readdir(join(outputDir, 'cli', 'commands'));
-  const page = await readFile(join(outputDir, 'cli', 'commands', files[0]!), 'utf8');
+  const page = await readFile(join(outputDir, 'cli', 'commands', files[0]), 'utf8');
   // Prose keeps angle brackets escaped so Vue's SFC parser never sees a "tag".
   expect(page).toContain('&lt;angle&gt;');
   expect(page).not.toMatch(/[^&]<angle>/);
@@ -151,7 +151,7 @@ it('keeps angle brackets literal inside inline code spans', async () => {
     info: { ...document.info, description: 'Use `<profile>` for the flag value.' },
   };
   const sidebar = await writeVitePress(doc, { outputDir, basePath: '/cli' });
-  const landing = await readFile(join(outputDir, sidebar[0]!.link.replace(/^\//, '') + '.md'), 'utf8');
+  const landing = await readFile(join(outputDir, sidebar[0].link.replace(/^\//, '') + '.md'), 'utf8');
   expect(landing).toContain('`<profile>`');
 });
 
@@ -169,7 +169,7 @@ it('keeps shorter and mismatched delimiters inside a generated example fence', a
   };
   await writeVitePress(doc, { outputDir, basePath: '/cli' });
   const [name] = await readdir(join(outputDir, 'cli', 'commands'));
-  const page = await readFile(join(outputDir, 'cli', 'commands', name!), 'utf8');
+  const page = await readFile(join(outputDir, 'cli', 'commands', name), 'utf8');
   expect(page).toContain('Before &lt;prose&gt;');
   expect(page).toContain('Description &lt;prose&gt;');
   expect(page).toContain('`````sh\necho <code>\n```\n~~~\n```` trailing <code>\necho <more-code>\n`````');
@@ -181,9 +181,9 @@ it.each(['`', '~'])('closes %s fences only on matching, sufficiently long delimi
   const description = [
     `${character.repeat(4)}lang`,
     'inside <code>',
-    `${character.repeat(3)}`,
+    character.repeat(3),
     'after short <code>',
-    `${other.repeat(4)}`,
+    other.repeat(4),
     'after other <code>',
     `${character.repeat(4)} trailing`,
     'after invalid close <code>',

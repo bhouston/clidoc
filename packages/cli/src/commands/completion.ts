@@ -1,7 +1,6 @@
 import { readFile } from 'node:fs/promises';
-import { generateCompletion, parse, type CompletionShell } from '@clidoc/core';
+import { generateCompletion, parse } from '@clidoc/core';
 import { defineCommand } from 'yargs-file-commands';
-import { cliDocument } from '../definition.js';
 import { output } from '../io.js';
 
 export const command = defineCommand({
@@ -19,10 +18,10 @@ export const command = defineCommand({
       .option('binary', { type: 'string', describe: 'Executable name override for completion registration' })
       .option('output', { type: 'string', alias: 'o', describe: 'Output file; defaults to stdout' }),
   handler: async (argv) => {
-    const document = argv.input ? parse(await readFile(argv.input, 'utf8')) : cliDocument();
-    await output(
-      generateCompletion(document, { shell: argv.shell as CompletionShell, binary: argv.binary }),
-      argv.output,
-    );
+    // Loaded on demand: definition.ts imports this command to describe the CLI.
+    const document = argv.input
+      ? parse(await readFile(argv.input, 'utf8'))
+      : (await import('../definition.js')).cliDocument();
+    await output(generateCompletion(document, { shell: argv.shell, binary: argv.binary }), argv.output);
   },
 });

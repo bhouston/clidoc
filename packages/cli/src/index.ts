@@ -14,7 +14,7 @@ export async function runCli(argv: string[]): Promise<void> {
     .help()
     .version(info.version)
     .exitProcess(false)
-    .fail((message, error) => {
+    .fail((message, error: Error | undefined) => {
       throw error ?? new Error(message);
     })
     .parseAsync();

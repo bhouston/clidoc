@@ -1,4 +1,4 @@
-import { validate } from './index.js';
+import { validate } from './document.js';
 import type {
   ArgumentItemObject,
   CommandItemObject,
@@ -88,7 +88,7 @@ function mergeObjects(base: Record<string, unknown>, override: Record<string, un
  * Throws if the merged result fails OpenCLI schema validation, listing every problem found.
  */
 export function mergeDocument(base: OpenCliDocument, overrides: DocumentOverrides): OpenCliDocument {
-  const merged = mergeObjects(base as unknown as Record<string, unknown>, overrides as Record<string, unknown>);
+  const merged = mergeObjects(base, overrides);
   const result = merged as unknown as OpenCliDocument;
   const { valid, errors } = validate(result);
   if (!valid) throw new Error(`Invalid OpenCLI document after merge: ${errors.join('; ')}`);
