@@ -19,8 +19,10 @@ overrides:
   'undici@<7': ^6.29.1
   joi: ^17.13.9
   serialize-javascript: ^7.0.6
-  'vitepress>vite': ^6.4.5
-  '@vitejs/plugin-vue>vite': ^6.4.5
+  # sockjs (webpack-dev-server) pins an older websocket-driver with DoS and corruption advisories.
+  'sockjs>websocket-driver': ^0.8.3
+  'vitepress>vite': ^6.4.6
+  '@vitejs/plugin-vue>vite': ^6.4.6
 minimumReleaseAgeExclude:
   - vitest-command-line
   - yargs-file-commands
