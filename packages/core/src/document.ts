@@ -8,7 +8,6 @@ import type {
   OpenCliDocument,
   CommandItemObject,
   FlagItemObject,
-  LicenseObject,
   ContactObject,
   GlobalObject,
   ChoiceObject,
@@ -63,7 +62,8 @@ export function parse(input: string, options: { format?: 'json' | 'yaml' } = {})
   return document as OpenCliDocument;
 }
 
-const heading = (level: number, text: string) => `${'#'.repeat(level)} ${text}\n\n`;
+/** @ensures result.endsWith(' ' + text + '\n\n') */
+const heading = (level: 1 | 2 | 3 | 4, text: string) => `${'#'.repeat(level)} ${text}\n\n`;
 const escapeCell = (value: unknown) => String(value).replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
 function code(value: string): string {
   const longest = Math.max(0, ...Array.from(value.matchAll(/`+/g), (match) => match[0].length));
@@ -132,7 +132,19 @@ function placeholder(name: string, hint?: string): string {
 function repeatable(token: string, required: boolean): string {
   return required ? `${token} [${token}]...` : `[${token}]...`;
 }
-function renderArgumentUsage(arg: NonNullable<CommandItemObject['args']>[number]): string {
+/**
+ * @ensures !arg.required || !result.startsWith('[')
+ * @ensures result.includes('<') && result.includes('>')
+ * @ensures !arg.passthrough || result.includes('-- ')
+ * @ensures !arg.variadic || result.includes('...')
+ */
+function renderArgumentUsage(arg: {
+  name: string;
+  required?: boolean;
+  minItems?: number;
+  passthrough?: boolean;
+  variadic?: boolean;
+}): string {
   const token = placeholder(arg.name);
   const required = Boolean(arg.required) || (arg.minItems ?? 0) > 0;
   if (arg.passthrough) {
@@ -233,7 +245,11 @@ function renderExitCodes(codes: NonNullable<CommandItemObject['exitCodes']>): st
     codes.map((item) => [item.code, item.status, item.description ?? item.summary]),
   );
 }
-function renderLicense(license: LicenseObject): string {
+/**
+ * @ensures result.startsWith('License: ') && result.endsWith('\n\n')
+ * @ensures result.includes(license.name)
+ */
+function renderLicense(license: { name: string; url?: string; spdxId?: string }): string {
   const label = license.url ? `[${license.name}](${license.url})` : license.name;
   return `License: ${label}${license.spdxId ? ` (${license.spdxId})` : ''}\n\n`;
 }
