@@ -6,6 +6,8 @@ import { schema } from './schema.js';
 import { logicalErrors } from './logical.js';
 import type {
   OpenCliDocument,
+  ArgumentItemObject,
+  LicenseObject,
   CommandItemObject,
   FlagItemObject,
   ContactObject,
@@ -125,7 +127,7 @@ function placeholder(name: string, hint?: string): string {
   return `<${value || name}>`;
 }
 /**
- * @ensures result.endsWith(']...')
+ * @ensures result.endsWith(']...') && result.includes(token)
  * @ensures !required || result.startsWith(token + ' ')
  * @ensures required || result.startsWith('[')
  */
@@ -138,13 +140,9 @@ function repeatable(token: string, required: boolean): string {
  * @ensures !arg.passthrough || result.includes('-- ')
  * @ensures !arg.variadic || result.includes('...')
  */
-function renderArgumentUsage(arg: {
-  name: string;
-  required?: boolean;
-  minItems?: number;
-  passthrough?: boolean;
-  variadic?: boolean;
-}): string {
+function renderArgumentUsage(
+  arg: Pick<ArgumentItemObject, 'name' | 'required' | 'minItems' | 'passthrough' | 'variadic'>,
+): string {
   const token = placeholder(arg.name);
   const required = Boolean(arg.required) || (arg.minItems ?? 0) > 0;
   if (arg.passthrough) {
@@ -154,7 +152,15 @@ function renderArgumentUsage(arg: {
   if (arg.variadic) return required ? `${token}...` : `[${token}...]`;
   return required ? token : `[${token}]`;
 }
-function renderFlagUsage(flag: FlagItemObject): string {
+/**
+ * @ensures result.includes('--' + flag.name)
+ * @ensures !flag.required || result.startsWith('--')
+ * @ensures !flag.variadic || result.endsWith(']...')
+ * @ensures flag.type !== 'boolean' || flag.variadic || !flag.required || result === '--' + flag.name
+ */
+function renderFlagUsage(
+  flag: Pick<FlagItemObject, 'name' | 'type' | 'hint' | 'required' | 'minItems' | 'variadic'>,
+): string {
   const token = `--${flag.name}${flag.type === 'boolean' ? '' : ` ${placeholder(flag.name, flag.hint)}`}`;
   const required = Boolean(flag.required) || (flag.minItems ?? 0) > 0;
   if (flag.variadic) return repeatable(token, required);
@@ -249,7 +255,7 @@ function renderExitCodes(codes: NonNullable<CommandItemObject['exitCodes']>): st
  * @ensures result.startsWith('License: ') && result.endsWith('\n\n')
  * @ensures result.includes(license.name)
  */
-function renderLicense(license: { name: string; url?: string; spdxId?: string }): string {
+function renderLicense(license: Pick<LicenseObject, 'name' | 'url' | 'spdxId'>): string {
   const label = license.url ? `[${license.name}](${license.url})` : license.name;
   return `License: ${label}${license.spdxId ? ` (${license.spdxId})` : ''}\n\n`;
 }
@@ -330,11 +336,21 @@ function withoutBinaryPrefix(name: string, binary: string): string {
   }
   return name;
 }
+/**
+ * Only canonical, short command names may bypass the hashed route.
+ * @ensures !result || (display.length > 0 && display.length <= 64)
+ * @ensures !result || (!display.includes('/') && !display.includes('~'))
+ * @ensures !result || binary === '' || name === binary + ' ' + display
+ */
+function isReadableRoute(name: string, binary: string, display: string): boolean {
+  const hasPrefix = !binary || name === `${binary} ${display}`;
+  return hasPrefix && display.length <= 64 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(display);
+}
+
 /** Reserve `~` for deterministic names outside the readable namespace. */
 function commandRoute(name: string, binary: string): string {
   const display = withoutBinaryPrefix(name, binary);
-  const hasPrefix = !binary || name === `${binary} ${display}`;
-  if (hasPrefix && display.length <= 64 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(display)) return display;
+  if (isReadableRoute(name, binary, display)) return display;
   // Hash UTF-16 code units to preserve distinctions even for lone surrogates.
   const units = Buffer.allocUnsafe(name.length * 2);
   for (let index = 0; index < name.length; index++) units.writeUInt16BE(name.charCodeAt(index), index * 2);
