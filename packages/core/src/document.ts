@@ -115,11 +115,20 @@ function fenced(content: string, language = 'sh'): string {
   const fence = '`'.repeat(Math.max(3, longest + 1));
   return `${fence}${language}\n${content}\n${fence}\n\n`;
 }
+/**
+ * @ensures result.startsWith('<') && result.endsWith('>')
+ * @ensures hint !== undefined || result === '<' + name + '>'
+ */
 function placeholder(name: string, hint?: string): string {
   const value = hint?.trim();
   if (value?.startsWith('<') && value.endsWith('>')) return value;
   return `<${value || name}>`;
 }
+/**
+ * @ensures result.endsWith(']...')
+ * @ensures !required || result.startsWith(token + ' ')
+ * @ensures required || result.startsWith('[')
+ */
 function repeatable(token: string, required: boolean): string {
   return required ? `${token} [${token}]...` : `[${token}]...`;
 }
@@ -290,7 +299,14 @@ export function renderMarkdown(document: OpenCliDocument): string {
 
 export type GeneratedPage = { id: string; title: string; path: string; content: string };
 
-/** Strip the leading `<binary> ` prefix commands are keyed with, e.g. `acme run` -> `run`. */
+/**
+ * Strip the leading `<binary> ` prefix commands are keyed with, e.g. `acme run` -> `run`.
+ *
+ * @ensures result.length <= name.length
+ * @ensures name.startsWith(binary + ' ') || result === name
+ * @ensures binary.length !== 0 || result === name
+ * @ensures name.length === 0 || result.length > 0
+ */
 function withoutBinaryPrefix(name: string, binary: string): string {
   if (binary && name.startsWith(`${binary} `)) {
     const rest = name.slice(binary.length + 1).trim();
