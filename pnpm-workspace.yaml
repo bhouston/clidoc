@@ -5,6 +5,13 @@ allowBuilds:
   core-js: false
   esbuild: true
 overrides:
+  'semver@>=7 <7.8.6': ^7.8.6
+  # Docusaurus and TypeDoc still request older versions of these dependencies.
+  'sockjs>uuid': ^11.1.1
+  'parse5@>=7 <8.1.1': ^8.1.1
+  'domutils@<4.1.0': ^4.1.0
+  'css-what@<8.1.0': ^8.1.0
+  'minimatch@>=9 <11.0.8': ^11.0.8
   source-map-js: ^1.2.2
   tinypool: ^2.1.2
   shell-quote: ^1.12.0
@@ -32,3 +39,7 @@ minimumReleaseAgeExclude:
   - '@vitest/mocker'
   - '@vitest/spy'
   - vitest
+
+# TypeDoc 0.28.20 uses the removed minimatch.matchOne API for partial paths.
+patchedDependencies:
+  typedoc@0.28.20: patches/typedoc@0.28.20.patch
