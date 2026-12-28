@@ -113,6 +113,12 @@ export function generateCompletion(document: OpenCliDocument, options: Completio
   return header + (fish ? fishScript(name, binary, cases) : shScript(name, binary, cases, shell));
 }
 
+/**
+ * @ensures result.startsWith(name + '_lookup()')
+ * @ensures result.includes(cases)
+ * @ensures shell !== 'bash' || result.endsWith("complete -o filenames -F " + name + " -- '" + binary + "'\n")
+ * @ensures shell !== 'zsh' || result.endsWith("compdef " + name + " '" + binary + "'\n")
+ */
 function shScript(name: string, binary: string, cases: string, shell: 'bash' | 'zsh'): string {
   const bash = shell === 'bash';
   return `${name}_lookup() {
@@ -206,6 +212,11 @@ ${bash ? `complete -o filenames -F ${name} -- '${binary}'` : `compdef ${name} '$
 `;
 }
 
+/**
+ * @ensures result.startsWith('function ' + name + '_lookup')
+ * @ensures result.includes(cases)
+ * @ensures result.endsWith("complete -c '" + binary + "' -f -a '(" + name + ")'\n")
+ */
 function fishScript(name: string, binary: string, cases: string): string {
   // Fish's no-scope-shadowing allows the helper to update caller-local reply/mode.
   const lookup = (key: string) => `${name}_lookup ${key}`;
