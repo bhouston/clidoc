@@ -11,7 +11,11 @@ export type PackageJsonLike = {
   bin?: string | Record<string, string>;
 };
 
-/** Strip a npm scope (`@scope/name` -> `name`) for use as a default binary name. */
+/** Strip a npm scope (`@scope/name` -> `name`) for use as a default binary name.
+ * @ensures name.endsWith(result)
+ * @ensures result.length <= name.length
+ * @ensures name.includes('/') || result === name
+ */
 function unscopedName(name: string): string {
   return name.replace(/^@[^/]+\//, '');
 }
