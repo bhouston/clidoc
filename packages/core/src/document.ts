@@ -64,7 +64,9 @@ export function parse(input: string, options: { format?: 'json' | 'yaml' } = {})
   return document as OpenCliDocument;
 }
 
-/** @ensures result.endsWith(' ' + text + '\n\n') */
+/** @ensures result.endsWith(' ' + text + '\n\n')
+ * @ensures result.startsWith('#')
+ */
 const heading = (level: 1 | 2 | 3 | 4, text: string) => `${'#'.repeat(level)} ${text}\n\n`;
 const escapeCell = (value: unknown) => String(value).replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
 function code(value: string): string {

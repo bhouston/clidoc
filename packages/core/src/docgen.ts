@@ -15,6 +15,7 @@ export type PackageJsonLike = {
  * @ensures name.endsWith(result)
  * @ensures result.length <= name.length
  * @ensures name.includes('/') || result === name
+ * @ensures name.startsWith('\x40') || result === name
  */
 function unscopedName(name: string): string {
   return name.replace(/^@[^/]+\//, '');
