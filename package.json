@@ -11,7 +11,7 @@
   },
   "type": "module",
   "scripts": {
-    "verify": "rts check --project packages/core",
+    "verify": "vsc --project packages/core",
     "prepare": "husky",
     "build": "pnpm -r --filter './packages/*' --filter '!@clidoc/docs' build && node scripts/generate-docs.mjs && pnpm -r --filter './demos/*' build",
     "dev": "pnpm --parallel --filter @clidoc/docs --filter @clidoc/demo-docusaurus --filter @clidoc/demo-vitepress dev",
@@ -31,7 +31,6 @@
     "@anolilab/semantic-release-pnpm": "^8.1.29",
     "@commitlint/cli": "^21.2.2",
     "@commitlint/config-conventional": "^21.2.2",
-    "@rattlescript/cli": "0.0.17",
     "@semantic-release/commit-analyzer": "^13.0.1",
     "@semantic-release/github": "^12.0.9",
     "@semantic-release/release-notes-generator": "^14.1.1",
@@ -46,6 +45,7 @@
     "oxlint-tsgolint": "^7.1.2000",
     "semantic-release": "^25.0.9",
     "typescript": "7.1.2",
+    "verifyscript": "0.0.19",
     "vite": "^8.4.5",
     "vitest": "^5.1.2",
     "vitest-command-line": "^0.9.1"
