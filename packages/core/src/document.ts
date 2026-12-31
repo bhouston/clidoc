@@ -68,7 +68,14 @@ export function parse(input: string, options: { format?: 'json' | 'yaml' } = {})
  * @ensures result.startsWith('#')
  */
 const heading = (level: 1 | 2 | 3 | 4, text: string) => `${'#'.repeat(level)} ${text}\n\n`;
+/**
+ * @ensures typeof value !== 'string' || !result.includes('\n')
+ */
 const escapeCell = (value: unknown) => String(value).replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
+/**
+ * @ensures result.startsWith('`') && result.endsWith('`')
+ * @ensures result.includes(value)
+ */
 function code(value: string): string {
   const longest = Math.max(0, ...Array.from(value.matchAll(/`+/g), (match) => match[0].length));
   const delim = '`'.repeat(longest + 1);
@@ -114,6 +121,11 @@ function table(headers: string[], rows: unknown[][]): string {
   if (!rows.length) return '';
   return `| ${headers.join(' | ')} |\n| ${headers.map(() => '---').join(' | ')} |\n${rows.map((row) => `| ${row.map(escapeCell).join(' | ')} |`).join('\n')}\n\n`;
 }
+/**
+ * @ensures result.startsWith('```')
+ * @ensures result.includes('\n' + content + '\n')
+ * @ensures result.endsWith('\n\n')
+ */
 function fenced(content: string, language = 'sh'): string {
   const longest = Math.max(0, ...Array.from(content.matchAll(/`+/g), (match) => match[0].length));
   const fence = '`'.repeat(Math.max(3, longest + 1));
