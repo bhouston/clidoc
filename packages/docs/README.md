@@ -1,5 +1,10 @@
 # clidoc website
 
+<p align="center">
+  <a href="https://codecov.io/gh/bhouston/clidoc"><img src="https://codecov.io/gh/bhouston/clidoc/branch/main/graph/badge.svg" alt="coverage"></a>
+  <a href="https://github.com/bhouston/clidoc/actions/workflows/verify.yml"><img src="https://raw.githubusercontent.com/bhouston/clidoc/verifyscript-badges/verified.svg" title="Repository verification coverage" alt="VerifyScript verified coverage"></a>
+</p>
+
 The Docusaurus site lives in `packages/docs` and uses [clidoc.ben3d.ca](https://clidoc.ben3d.ca/) as its canonical URL. Run `pnpm docs:build` at the repository root to regenerate the CLI reference from the CLI definitions, generate the core API pages from TSDoc, and build the site. Run `pnpm --filter @clidoc/docs dev` for local development after the references have been generated. Set `SITE_URL` or `BASE_URL` when building for a different host or path.
 
 ## GitHub Pages deployment
