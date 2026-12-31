@@ -31,8 +31,8 @@ overrides:
   'vitepress>vite': ^6.4.6
   '@vitejs/plugin-vue>vite': ^6.4.6
 minimumReleaseAgeExclude:
-  - 'verifyscript@0.0.21'
-  - '@verifyscript/core@0.0.21'
+  - verifyscript
+  - '@verifyscript/*'
   - vitest-command-line
   - yargs-file-commands
   - '@vitest/coverage-v8'
