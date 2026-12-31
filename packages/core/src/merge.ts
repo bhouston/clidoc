@@ -40,6 +40,9 @@ export type DocumentOverrides = {
   [key: `x-${string}`]: unknown;
 };
 
+/**
+ * @ensures result === (typeof value === 'object' && value !== null && !Array.isArray(value))
+ */
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
