@@ -43,7 +43,7 @@ export type DocumentOverrides = {
 /**
  * @ensures result === (typeof value === 'object' && value !== null && !Array.isArray(value))
  */
-function isPlainObject(value: unknown): value is Record<string, unknown> {
+function isPlainObject(value: unknown): boolean {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
@@ -70,7 +70,11 @@ function mergeValue(key: string, base: unknown, override: unknown): unknown {
     if (NAME_MERGE_KEYS.has(key)) return mergeNamedArray(base, override);
     return override;
   }
-  if (isPlainObject(base) && isPlainObject(override)) return mergeObjects(base, override);
+  if (isPlainObject(base) && isPlainObject(override)) {
+    // Only this branch reads string keys. A false result does not exclude
+    // every value TypeScript accepts as a record, such as an array.
+    return mergeObjects(base as Record<string, unknown>, override as Record<string, unknown>);
+  }
   return override;
 }
 
